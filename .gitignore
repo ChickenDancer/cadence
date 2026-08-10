@@ -1,0 +1,68 @@
+# ---------------------------------------------------------
+# Personal data — never commit this. Anything in a GitHub
+# Pages repo is downloadable by anyone who has the URL.
+# ---------------------------------------------------------
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.numbers
+life-dashboard-backup*.json
+life-dashboard-transactions*.json
+backup*.json
+my-data*.json
+
+# Real data built from the bank exports and the work-hours spreadsheet.
+# These hold actual transactions and pays. sample-data.json and
+# starter-data.json are invented and are safe to publish.
+cadence-import.json
+work-hours-import.json
+*-import.json
+*.gs
+
+# ---------------------------------------------------------
+# macOS
+# ---------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# ---------------------------------------------------------
+# Windows / Linux
+# ---------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+.directory
+
+# ---------------------------------------------------------
+# Editors & IDEs
+# ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ---------------------------------------------------------
+# Tooling that might wander in later
+# ---------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-error.log
+.cache/
+dist/
+.env
+.env.local
+
+# ---------------------------------------------------------
+# Local scratch
+# ---------------------------------------------------------
+tmp/
+scratch/
+*.log

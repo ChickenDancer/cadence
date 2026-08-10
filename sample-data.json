@@ -1,0 +1,1191 @@
+{
+  "schema": 2,
+  "app": "Cadence",
+  "accounts": [
+    {
+      "id": "acc_1",
+      "name": "Every day",
+      "openingBalance": 850,
+      "order": 0
+    },
+    {
+      "id": "acc_2",
+      "name": "Savings",
+      "openingBalance": 4200,
+      "order": 1
+    },
+    {
+      "id": "acc_3",
+      "name": "Flex Fund",
+      "openingBalance": 600,
+      "order": 2
+    },
+    {
+      "id": "acc_4",
+      "name": "Car Fund",
+      "openingBalance": 0,
+      "order": 3
+    },
+    {
+      "id": "acc_5",
+      "name": "Emergency Fund",
+      "openingBalance": 0,
+      "order": 4
+    },
+    {
+      "id": "acc_6",
+      "name": "Cash",
+      "openingBalance": 0,
+      "order": 5
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_1",
+      "name": "Pay",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 0
+    },
+    {
+      "id": "cat_2",
+      "name": "Bonus",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 1
+    },
+    {
+      "id": "cat_3",
+      "name": "Overtime",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 2
+    },
+    {
+      "id": "cat_4",
+      "name": "Investment",
+      "type": "Income",
+      "defaultAccountId": "acc_2",
+      "order": 3
+    },
+    {
+      "id": "cat_5",
+      "name": "Interest",
+      "type": "Income",
+      "defaultAccountId": "acc_2",
+      "order": 4
+    },
+    {
+      "id": "cat_6",
+      "name": "Tax Refund",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 5
+    },
+    {
+      "id": "cat_7",
+      "name": "Government Payment",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 6
+    },
+    {
+      "id": "cat_8",
+      "name": "Gift",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 7
+    },
+    {
+      "id": "cat_9",
+      "name": "Marketplace Sale",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 8
+    },
+    {
+      "id": "cat_10",
+      "name": "Refund",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 9
+    },
+    {
+      "id": "cat_11",
+      "name": "Other Income",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 10
+    },
+    {
+      "id": "cat_12",
+      "name": "Food",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 11
+    },
+    {
+      "id": "cat_13",
+      "name": "Transport",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 12
+    },
+    {
+      "id": "cat_14",
+      "name": "Bills",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 13
+    },
+    {
+      "id": "cat_15",
+      "name": "Health",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 14
+    },
+    {
+      "id": "cat_16",
+      "name": "Shopping",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 15
+    },
+    {
+      "id": "cat_17",
+      "name": "Entertainment",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 16
+    },
+    {
+      "id": "cat_18",
+      "name": "Giving",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 17
+    },
+    {
+      "id": "cat_19",
+      "name": "Education",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 18
+    },
+    {
+      "id": "cat_20",
+      "name": "Pets",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 19
+    },
+    {
+      "id": "cat_21",
+      "name": "Other Expense",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 20
+    },
+    {
+      "id": "cat_22",
+      "name": "Savings",
+      "type": "Transfer",
+      "defaultAccountId": "acc_2",
+      "order": 21
+    },
+    {
+      "id": "cat_23",
+      "name": "Flex Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_3",
+      "order": 22
+    },
+    {
+      "id": "cat_24",
+      "name": "Car Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_4",
+      "order": 23
+    },
+    {
+      "id": "cat_25",
+      "name": "Emergency Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_5",
+      "order": 24
+    }
+  ],
+  "allocations": [
+    {
+      "id": "alloc_1",
+      "name": "Everyday spending",
+      "percent": 0.42,
+      "categoryId": "",
+      "accountId": "acc_1",
+      "order": 0
+    },
+    {
+      "id": "alloc_2",
+      "name": "House deposit",
+      "percent": 0.22,
+      "categoryId": "cat_22",
+      "accountId": "acc_2",
+      "order": 1
+    },
+    {
+      "id": "alloc_3",
+      "name": "Emergency fund",
+      "percent": 0.1,
+      "categoryId": "cat_25",
+      "accountId": "acc_5",
+      "order": 2
+    },
+    {
+      "id": "alloc_4",
+      "name": "Car fund",
+      "percent": 0.08,
+      "categoryId": "cat_24",
+      "accountId": "acc_4",
+      "order": 3
+    },
+    {
+      "id": "alloc_5",
+      "name": "Fun money",
+      "percent": 0.08,
+      "categoryId": "cat_23",
+      "accountId": "acc_3",
+      "order": 4
+    },
+    {
+      "id": "alloc_6",
+      "name": "Giving",
+      "percent": 0.1,
+      "categoryId": "cat_18",
+      "accountId": "acc_1",
+      "order": 5
+    }
+  ],
+  "income": [
+    {
+      "id": "inc_demo_1",
+      "payDate": "2026-05-13",
+      "hours": 76,
+      "overtimeHours": 0,
+      "rateOverride": null,
+      "tax": 535,
+      "note": "",
+      "processed": true
+    },
+    {
+      "id": "inc_demo_2",
+      "payDate": "2026-05-27",
+      "hours": 80,
+      "overtimeHours": 4,
+      "rateOverride": null,
+      "tax": 605,
+      "note": "",
+      "processed": true
+    },
+    {
+      "id": "inc_demo_3",
+      "payDate": "2026-06-10",
+      "hours": 76,
+      "overtimeHours": 0,
+      "rateOverride": null,
+      "tax": 535,
+      "note": "",
+      "processed": true
+    },
+    {
+      "id": "inc_demo_4",
+      "payDate": "2026-06-24",
+      "hours": 72,
+      "overtimeHours": 0,
+      "rateOverride": null,
+      "tax": 505,
+      "note": "",
+      "processed": true
+    },
+    {
+      "id": "inc_demo_5",
+      "payDate": "2026-07-08",
+      "hours": 80,
+      "overtimeHours": 6,
+      "rateOverride": null,
+      "tax": 625,
+      "note": "",
+      "processed": true
+    },
+    {
+      "id": "inc_demo_6",
+      "payDate": "2026-07-22",
+      "hours": 76,
+      "overtimeHours": 2,
+      "rateOverride": null,
+      "tax": 555,
+      "note": "",
+      "processed": true
+    }
+  ],
+  "transactions": [
+    {
+      "id": "txn_demo_1",
+      "date": "2026-05-13",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 2011.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_2",
+      "date": "2026-05-13",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 442.42,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_3",
+      "date": "2026-05-13",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 201.1,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_4",
+      "date": "2026-05-13",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 160.88,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_5",
+      "date": "2026-05-13",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 160.88,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_6",
+      "date": "2026-05-13",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 201.1,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_1"
+    },
+    {
+      "id": "txn_demo_37",
+      "date": "2026-05-26",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 92.4,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_53",
+      "date": "2026-05-26",
+      "description": "Coffee",
+      "categoryId": "cat_12",
+      "amount": 6.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_60",
+      "date": "2026-05-26",
+      "description": "Cat food",
+      "categoryId": "cat_20",
+      "amount": 24.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_7",
+      "date": "2026-05-27",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 2276.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_8",
+      "date": "2026-05-27",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 500.72,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_9",
+      "date": "2026-05-27",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 227.6,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_10",
+      "date": "2026-05-27",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 182.08,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_11",
+      "date": "2026-05-27",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 182.08,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_12",
+      "date": "2026-05-27",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 227.6,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_2"
+    },
+    {
+      "id": "txn_demo_48",
+      "date": "2026-05-29",
+      "description": "Phone plan",
+      "categoryId": "cat_14",
+      "amount": 45.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_51",
+      "date": "2026-05-29",
+      "description": "Electricity",
+      "categoryId": "cat_14",
+      "amount": 186.4,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_58",
+      "date": "2026-06-01",
+      "description": "Pharmacy",
+      "categoryId": "cat_15",
+      "amount": 28.95,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_38",
+      "date": "2026-06-04",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 118.75,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_54",
+      "date": "2026-06-04",
+      "description": "Coffee",
+      "categoryId": "cat_12",
+      "amount": 6.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_61",
+      "date": "2026-06-04",
+      "description": "Cat food",
+      "categoryId": "cat_20",
+      "amount": 26.8,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_49",
+      "date": "2026-06-07",
+      "description": "Phone plan",
+      "categoryId": "cat_14",
+      "amount": 45.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_52",
+      "date": "2026-06-07",
+      "description": "Electricity",
+      "categoryId": "cat_14",
+      "amount": 204.15,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_65",
+      "date": "2026-06-07",
+      "description": "Jumper",
+      "categoryId": "cat_16",
+      "amount": 59.95,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_13",
+      "date": "2026-06-10",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 2011.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_14",
+      "date": "2026-06-10",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 442.42,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_15",
+      "date": "2026-06-10",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 201.1,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_16",
+      "date": "2026-06-10",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 160.88,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_17",
+      "date": "2026-06-10",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 160.88,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_18",
+      "date": "2026-06-10",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 201.1,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_3"
+    },
+    {
+      "id": "txn_demo_44",
+      "date": "2026-06-10",
+      "description": "Fuel",
+      "categoryId": "cat_13",
+      "amount": 71.2,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_59",
+      "date": "2026-06-10",
+      "description": "Pharmacy",
+      "categoryId": "cat_15",
+      "amount": 42.1,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_66",
+      "date": "2026-06-10",
+      "description": "Course fee",
+      "categoryId": "cat_19",
+      "amount": 240.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_67",
+      "date": "2026-06-10",
+      "description": "Train top-up",
+      "categoryId": "cat_13",
+      "amount": 30.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_39",
+      "date": "2026-06-13",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 64.2,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_55",
+      "date": "2026-06-13",
+      "description": "Coffee",
+      "categoryId": "cat_12",
+      "amount": 13.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_50",
+      "date": "2026-06-16",
+      "description": "Phone plan",
+      "categoryId": "cat_14",
+      "amount": 45.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_45",
+      "date": "2026-06-19",
+      "description": "Fuel",
+      "categoryId": "cat_13",
+      "amount": 68.9,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_68",
+      "date": "2026-06-19",
+      "description": "Train top-up",
+      "categoryId": "cat_13",
+      "amount": 30.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_40",
+      "date": "2026-06-22",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 103.1,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_56",
+      "date": "2026-06-22",
+      "description": "Coffee",
+      "categoryId": "cat_12",
+      "amount": 6.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_62",
+      "date": "2026-06-22",
+      "description": "Streaming",
+      "categoryId": "cat_17",
+      "amount": 16.99,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_19",
+      "date": "2026-06-24",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 1907.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_20",
+      "date": "2026-06-24",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 419.54,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_21",
+      "date": "2026-06-24",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 190.7,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_22",
+      "date": "2026-06-24",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 152.56,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_23",
+      "date": "2026-06-24",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 152.56,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_24",
+      "date": "2026-06-24",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 190.7,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_4"
+    },
+    {
+      "id": "txn_demo_46",
+      "date": "2026-06-28",
+      "description": "Fuel",
+      "categoryId": "cat_13",
+      "amount": 74.55,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_69",
+      "date": "2026-06-30",
+      "description": "Savings interest",
+      "categoryId": "cat_5",
+      "amount": 18.42,
+      "accountId": "acc_2",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_41",
+      "date": "2026-07-01",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 77.85,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_57",
+      "date": "2026-07-01",
+      "description": "Coffee",
+      "categoryId": "cat_12",
+      "amount": 9.75,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_63",
+      "date": "2026-07-01",
+      "description": "Streaming",
+      "categoryId": "cat_17",
+      "amount": 16.99,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_47",
+      "date": "2026-07-07",
+      "description": "Fuel",
+      "categoryId": "cat_13",
+      "amount": 66.3,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_25",
+      "date": "2026-07-08",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 2356.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_26",
+      "date": "2026-07-08",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 518.43,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_27",
+      "date": "2026-07-08",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 235.65,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_28",
+      "date": "2026-07-08",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 188.52,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_29",
+      "date": "2026-07-08",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 188.52,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_30",
+      "date": "2026-07-08",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 235.65,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_5"
+    },
+    {
+      "id": "txn_demo_42",
+      "date": "2026-07-10",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 131.4,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_64",
+      "date": "2026-07-10",
+      "description": "Streaming",
+      "categoryId": "cat_17",
+      "amount": 16.99,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_43",
+      "date": "2026-07-19",
+      "description": "Groceries",
+      "categoryId": "cat_12",
+      "amount": 88.9,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    },
+    {
+      "id": "txn_demo_31",
+      "date": "2026-07-22",
+      "description": "Pay",
+      "categoryId": "cat_1",
+      "amount": 2091.5,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_32",
+      "date": "2026-07-22",
+      "description": "House deposit",
+      "categoryId": "cat_22",
+      "amount": 460.13,
+      "accountId": "acc_2",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_33",
+      "date": "2026-07-22",
+      "description": "Emergency fund",
+      "categoryId": "cat_25",
+      "amount": 209.15,
+      "accountId": "acc_5",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_34",
+      "date": "2026-07-22",
+      "description": "Car fund",
+      "categoryId": "cat_24",
+      "amount": 167.32,
+      "accountId": "acc_4",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_35",
+      "date": "2026-07-22",
+      "description": "Fun money",
+      "categoryId": "cat_23",
+      "amount": 167.32,
+      "accountId": "acc_3",
+      "fromAccountId": "acc_1",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_36",
+      "date": "2026-07-22",
+      "description": "Giving",
+      "categoryId": "cat_18",
+      "amount": 209.15,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "pay",
+      "incomeId": "inc_demo_6"
+    },
+    {
+      "id": "txn_demo_70",
+      "date": "2026-07-22",
+      "description": "Sold old bike",
+      "categoryId": "cat_9",
+      "amount": 180.0,
+      "accountId": "acc_1",
+      "fromAccountId": "",
+      "source": "manual",
+      "incomeId": ""
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal_demo_1",
+      "name": "House deposit",
+      "linkedAccountId": "acc_2",
+      "targetAmount": 50000,
+      "targetDate": "2029-01-31"
+    },
+    {
+      "id": "goal_demo_2",
+      "name": "Emergency fund",
+      "linkedAccountId": "acc_5",
+      "targetAmount": 5500,
+      "targetDate": "2027-06-30"
+    },
+    {
+      "id": "goal_demo_3",
+      "name": "Car service & tyres",
+      "linkedAccountId": "acc_4",
+      "targetAmount": 1800,
+      "targetDate": "2026-12-01"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_demo_1",
+      "title": "Car registration renewal",
+      "dueDate": "2026-08-14",
+      "status": "Not started",
+      "notes": "Check if a discount applies"
+    },
+    {
+      "id": "task_demo_2",
+      "title": "Renew contents insurance",
+      "dueDate": "2026-09-01",
+      "status": "Not started",
+      "notes": "Compare two other quotes first"
+    },
+    {
+      "id": "task_demo_3",
+      "title": "Book dentist check-up",
+      "dueDate": "2026-08-05",
+      "status": "In progress",
+      "notes": ""
+    },
+    {
+      "id": "task_demo_4",
+      "title": "Lodge tax return",
+      "dueDate": "2026-10-31",
+      "status": "Not started",
+      "notes": "Gather receipts for the course fee"
+    },
+    {
+      "id": "task_demo_5",
+      "title": "Service the car",
+      "dueDate": "2026-07-10",
+      "status": "Done",
+      "notes": ""
+    }
+  ],
+  "note": "Demo data for Life Dashboard. Every figure is invented. Import starter-data.json instead for a clean slate.",
+  "settings": {
+    "currency": "AUD",
+    "locale": "en-AU",
+    "daysAfterPeriodEnds": 5,
+    "periodLength": 11,
+    "payDay": "Wednesday",
+    "overtime15": 1.5,
+    "overtime20": 2,
+    "superRate": 0.12,
+    "financialYearStartMonth": 7,
+    "pay": {
+      "accountId": "acc_1",
+      "categoryId": "cat_1"
+    },
+    "hourlyRates": [
+      {
+        "id": "rate_1",
+        "date": "2025-07-01",
+        "rate": 32.0
+      },
+      {
+        "id": "rate_2",
+        "date": "2026-03-04",
+        "rate": 33.5
+      }
+    ]
+  }
+}

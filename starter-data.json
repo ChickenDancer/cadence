@@ -1,0 +1,274 @@
+{
+  "schema": 2,
+  "app": "Cadence",
+  "accounts": [
+    {
+      "id": "acc_1",
+      "name": "Every day",
+      "openingBalance": 0,
+      "order": 0
+    },
+    {
+      "id": "acc_2",
+      "name": "Savings",
+      "openingBalance": 0,
+      "order": 1
+    },
+    {
+      "id": "acc_3",
+      "name": "Flex Fund",
+      "openingBalance": 0,
+      "order": 2
+    },
+    {
+      "id": "acc_4",
+      "name": "Car Fund",
+      "openingBalance": 0,
+      "order": 3
+    },
+    {
+      "id": "acc_5",
+      "name": "Emergency Fund",
+      "openingBalance": 0,
+      "order": 4
+    },
+    {
+      "id": "acc_6",
+      "name": "Cash",
+      "openingBalance": 0,
+      "order": 5
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_1",
+      "name": "Pay",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 0
+    },
+    {
+      "id": "cat_2",
+      "name": "Bonus",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 1
+    },
+    {
+      "id": "cat_3",
+      "name": "Overtime",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 2
+    },
+    {
+      "id": "cat_4",
+      "name": "Investment",
+      "type": "Income",
+      "defaultAccountId": "acc_2",
+      "order": 3
+    },
+    {
+      "id": "cat_5",
+      "name": "Interest",
+      "type": "Income",
+      "defaultAccountId": "acc_2",
+      "order": 4
+    },
+    {
+      "id": "cat_6",
+      "name": "Tax Refund",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 5
+    },
+    {
+      "id": "cat_7",
+      "name": "Government Payment",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 6
+    },
+    {
+      "id": "cat_8",
+      "name": "Gift",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 7
+    },
+    {
+      "id": "cat_9",
+      "name": "Marketplace Sale",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 8
+    },
+    {
+      "id": "cat_10",
+      "name": "Refund",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 9
+    },
+    {
+      "id": "cat_11",
+      "name": "Other Income",
+      "type": "Income",
+      "defaultAccountId": "acc_1",
+      "order": 10
+    },
+    {
+      "id": "cat_12",
+      "name": "Food",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 11
+    },
+    {
+      "id": "cat_13",
+      "name": "Transport",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 12
+    },
+    {
+      "id": "cat_14",
+      "name": "Bills",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 13
+    },
+    {
+      "id": "cat_15",
+      "name": "Health",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 14
+    },
+    {
+      "id": "cat_16",
+      "name": "Shopping",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 15
+    },
+    {
+      "id": "cat_17",
+      "name": "Entertainment",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 16
+    },
+    {
+      "id": "cat_18",
+      "name": "Giving",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 17
+    },
+    {
+      "id": "cat_19",
+      "name": "Education",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 18
+    },
+    {
+      "id": "cat_20",
+      "name": "Pets",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 19
+    },
+    {
+      "id": "cat_21",
+      "name": "Other Expense",
+      "type": "Expense",
+      "defaultAccountId": "acc_1",
+      "order": 20
+    },
+    {
+      "id": "cat_22",
+      "name": "Savings",
+      "type": "Transfer",
+      "defaultAccountId": "acc_2",
+      "order": 21
+    },
+    {
+      "id": "cat_23",
+      "name": "Flex Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_3",
+      "order": 22
+    },
+    {
+      "id": "cat_24",
+      "name": "Car Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_4",
+      "order": 23
+    },
+    {
+      "id": "cat_25",
+      "name": "Emergency Fund",
+      "type": "Transfer",
+      "defaultAccountId": "acc_5",
+      "order": 24
+    }
+  ],
+  "allocations": [
+    {
+      "id": "alloc_1",
+      "name": "Everyday spending",
+      "percent": 0.6,
+      "categoryId": "",
+      "accountId": "acc_1",
+      "order": 0
+    },
+    {
+      "id": "alloc_2",
+      "name": "Savings",
+      "percent": 0.2,
+      "categoryId": "cat_22",
+      "accountId": "acc_2",
+      "order": 1
+    },
+    {
+      "id": "alloc_3",
+      "name": "Flex fund",
+      "percent": 0.1,
+      "categoryId": "cat_23",
+      "accountId": "acc_3",
+      "order": 2
+    },
+    {
+      "id": "alloc_4",
+      "name": "Giving",
+      "percent": 0.1,
+      "categoryId": "cat_18",
+      "accountId": "acc_1",
+      "order": 3
+    }
+  ],
+  "income": [],
+  "transactions": [],
+  "goals": [],
+  "tasks": [],
+  "note": "Starter setup for Life Dashboard: accounts, categories, pay allocations and settings only, with no records. Import from Backup & Data, choose Replace, then add your hourly rate and adjust the allocation percentages in Setup.",
+  "settings": {
+    "currency": "AUD",
+    "locale": "en-AU",
+    "daysAfterPeriodEnds": 5,
+    "periodLength": 11,
+    "payDay": "Wednesday",
+    "overtime15": 1.5,
+    "overtime20": 2,
+    "superRate": 0.12,
+    "financialYearStartMonth": 7,
+    "pay": {
+      "accountId": "acc_1",
+      "categoryId": "cat_1"
+    },
+    "hourlyRates": []
+  }
+}
