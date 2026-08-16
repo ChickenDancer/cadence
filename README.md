@@ -538,3 +538,8 @@ still point where you expect.
 Expected. The theme is a per-device preference, kept out of your data file so that
 restoring a backup on a different machine does not override how that machine looks.
 Pick it again in **Setup → Appearance**.
+
+---
+
+© 2026 Laura Skerman. All rights reserved.
+Provided as-is, without warranty of any kind.
