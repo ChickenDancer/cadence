@@ -2283,16 +2283,30 @@ var Views = (function () {
     var proposals = s.proposals;
     var includedCount = proposals.filter(function (p) { return p.included; }).length;
     var dupCount = proposals.filter(function (p) { return p.duplicate; }).length;
-    var mergedCount = s.parsed.rows.length - proposals.length;
+    var mergedCount = s.parsed.rows.length - proposals.length - s.skippedInternal.length;
+
+    // Only a duplicate or a low-confidence guess is worth a human look.
+    // Everything else was matched by a merchant keyword, the bank's own
+    // category, or an unambiguous transfer, and is included by default —
+    // reviewing 500 confident rows by hand is not reviewing, it is retyping.
+    var needsReview = proposals.filter(function (p) { return p.duplicate || p.confidence === "low"; });
+    var autoMatched = proposals.filter(function (p) { return !p.duplicate && p.confidence === "high"; });
 
     var html = '<div class="grid quad" style="margin-bottom:16px">' +
       UI.stat("Found in file", String(proposals.length)) +
-      UI.stat("Will be added", String(includedCount), { tone: "pos" }) +
-      UI.stat("Possible duplicates", String(dupCount), dupCount ? { tone: "neg" } : {}) +
-      UI.stat("Transfers merged", String(mergedCount),
-        { hint: "Same movement seen from both accounts in this file" }) +
+      UI.stat("Needs a look", String(needsReview.length), needsReview.length ? { tone: "neg" } : {}) +
+      UI.stat("Matched automatically", String(autoMatched.length), { tone: "pos" }) +
+      UI.stat("Will be added", String(includedCount)) +
       "</div>";
 
+    if (s.skippedInternal.length) {
+      var total = s.skippedInternal.reduce(function (sum, r) { return sum + r.amount; }, 0);
+      html += '<div class="banner" style="margin-bottom:16px">' + Icons.get("info") +
+        "<div>" + s.skippedInternal.length + " transfer" + (s.skippedInternal.length === 1 ? "" : "s") +
+        " (" + money(total) + ") moved money between accounts that are now the same account in Cadence — " +
+        "there is nothing left to record, so nothing was added for " +
+        (s.skippedInternal.length === 1 ? "it" : "them") + ".</div></div>";
+    }
     if (dupCount) {
       html += '<div class="banner" style="margin-bottom:16px">' + Icons.get("alert") +
         "<div>" + dupCount + " row" + (dupCount === 1 ? "" : "s") + " match a transaction already in Cadence " +
@@ -2300,11 +2314,20 @@ var Views = (function () {
         "Tick one back on if the match is a coincidence.</div></div>";
     }
 
-    html += '<div class="card" style="padding:6px"><div class="table-wrap">' +
-      '<table><thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th>' +
-      "<th>Type</th><th>Category / transfer to</th></tr></thead><tbody>";
-    proposals.forEach(function (p) { html += bankProposalRowHTML(p, data); });
-    html += "</tbody></table></div></div>";
+    if (needsReview.length) {
+      html += '<div class="card" style="padding:6px"><div class="table-wrap">' +
+        bankProposalTableHTML(needsReview, data) + "</div></div>";
+    } else {
+      html += UI.empty("Nothing needs your attention",
+        "Every row was matched with something concrete to go on. Open the list below if you would like to check it anyway.");
+    }
+
+    if (autoMatched.length) {
+      html += "<details style=\"margin-top:16px\"><summary style=\"cursor:pointer;font-weight:650;padding:4px 0\">" +
+        autoMatched.length + " more matched automatically — click to check them too</summary>" +
+        '<div class="card" style="padding:6px;margin-top:10px"><div class="table-wrap">' +
+        bankProposalTableHTML(autoMatched, data) + "</div></div></details>";
+    }
 
     html += '<div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">' +
       '<button class="btn primary" data-act="bank-confirm">Add ' + includedCount +
@@ -2312,6 +2335,13 @@ var Views = (function () {
       '<button class="btn ghost" data-act="bank-back">Back</button>' +
       '<button class="btn ghost" data-act="bank-cancel">Cancel</button></div>';
     return html;
+  }
+
+  function bankProposalTableHTML(list, data) {
+    var html = '<table><thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th>' +
+      "<th>Type</th><th>Category / transfer to</th></tr></thead><tbody>";
+    list.forEach(function (p) { html += bankProposalRowHTML(p, data); });
+    return html + "</tbody></table>";
   }
 
   function bankProposalRowHTML(p, data) {
@@ -2368,7 +2398,9 @@ var Views = (function () {
           UI.toast("Choose an account for: " + missing.join(", "), "error");
           return;
         }
-        var proposals = BankImport.buildProposals(s.parsed, data, s.mapping);
+        var built = BankImport.buildProposals(s.parsed, data, s.mapping);
+        var proposals = built.proposals;
+        s.skippedInternal = built.skippedInternal;
         BankImport.markDuplicates(proposals, data.transactions);
         proposals.forEach(function (p) {
           if (!p.isTransfer) {

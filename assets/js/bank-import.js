@@ -220,28 +220,35 @@ var BankImport = (function () {
     "tax": "Tax Refund", "government": "Government Payment"
   };
 
+  /**
+   * confidence is "high" when something concrete backed the guess — a
+   * merchant keyword, the bank's own category, or an explicit salary/
+   * interest match — and "low" when nothing matched and the row fell
+   * back to a bare Other Expense / Other Income. The review screen uses
+   * this to decide what is worth a human glance and what isn't.
+   */
   function guessCategoryName(row) {
     var text = (row.details + " " + row.original).toLowerCase();
-    var wantType = row.direction === "credit" ? "Income" : "Expense";
 
     for (var i = 0; i < KEYWORD_RULES.length; i++) {
-      if (KEYWORD_RULES[i][0].test(text)) return { name: KEYWORD_RULES[i][1], type: "Expense" };
+      if (KEYWORD_RULES[i][0].test(text)) return { name: KEYWORD_RULES[i][1], type: "Expense", confidence: "high" };
     }
 
     if (row.direction === "credit") {
+      if (/salary|payroll|wages/i.test(text)) return { name: "Pay", type: "Income", confidence: "high" };
+      if (/interest/i.test(text)) return { name: "Interest", type: "Income", confidence: "high" };
       var bySub = INCOME_BY_BANK_CATEGORY[(row.bankSubcategory || "").toLowerCase()];
       var byCat = INCOME_BY_BANK_CATEGORY[(row.bankCategory || "").toLowerCase()];
-      if (/salary|payroll|wages/i.test(text)) return { name: "Pay", type: "Income" };
-      if (/interest/i.test(text)) return { name: "Interest", type: "Income" };
-      return { name: bySub || byCat || "Other Income", type: "Income" };
+      var incomeName = bySub || byCat;
+      return { name: incomeName || "Other Income", type: "Income", confidence: incomeName ? "high" : "low" };
     }
 
     if ((row.bankCategory || "").toLowerCase() === "personal" &&
         (row.bankSubcategory || "").toLowerCase() === "religion") {
-      return { name: "Giving", type: "Expense" };
+      return { name: "Giving", type: "Expense", confidence: "high" };
     }
     var mapped = CATEGORY_BY_BANK_CATEGORY[(row.bankCategory || "").toLowerCase()];
-    return { name: mapped || "Other Expense", type: "Expense" };
+    return { name: mapped || "Other Expense", type: "Expense", confidence: mapped ? "high" : "low" };
   }
 
   // -------------------------------------
@@ -254,12 +261,34 @@ var BankImport = (function () {
   // the user notice and fix it by hand.
   // -------------------------------------
 
-  function detectTransferTarget(row, cadenceAccountNames) {
+  /**
+   * Resolves "To/From <Name> -" to a Cadence account id, checked two ways:
+   *
+   *   1. Against accountMap — the mapping the user just gave for THIS
+   *      file's own account names. A bank export always names its own
+   *      accounts exactly as its Account column does, so this catches a
+   *      transfer even when the user has since renamed or merged the
+   *      account on the Cadence side (the common case: several bank
+   *      accounts collapsed into one "Everyday").
+   *   2. Against existing Cadence account names directly, for a target
+   *      that is not one of this file's own accounts at all — a
+   *      single-account export mentioning "To Savings", say.
+   *
+   * Checking accountMap first matters: without it, a rename breaks the
+   * match entirely and the row falls back to being guessed as an
+   * ordinary expense or income instead of recognised as a transfer.
+   */
+  function resolveTransferAccountId(row, data, accountMap) {
     var m = /^(?:to|from)\s+(.+?)\s*-\s/i.exec(row.details);
     if (!m) return null;
     var wanted = m[1].trim().toLowerCase();
-    for (var i = 0; i < cadenceAccountNames.length; i++) {
-      if (cadenceAccountNames[i].toLowerCase() === wanted) return cadenceAccountNames[i];
+
+    var mapKeys = Object.keys(accountMap);
+    for (var i = 0; i < mapKeys.length; i++) {
+      if (mapKeys[i].toLowerCase() === wanted) return accountMap[mapKeys[i]];
+    }
+    for (var j = 0; j < data.accounts.length; j++) {
+      if (data.accounts[j].name.toLowerCase() === wanted) return data.accounts[j].id;
     }
     return null;
   }
@@ -269,10 +298,21 @@ var BankImport = (function () {
   //
   // accountMap: { sourceAccountNameInFile: cadenceAccountId }. For a
   // single-account file this has exactly one entry and every row uses it.
+  //
+  // Several bank account names commonly map to ONE Cadence account — this
+  // is normal, not an edge case, whenever the user has streamlined their
+  // accounts since the statement's accounts were set up. A transfer
+  // between two bank accounts that both land on the same Cadence account
+  // has no real effect any more: the money never left "the account" from
+  // Cadence's point of view. Recording it anyway would add a full expense
+  // on one side and a full income on the other for a movement worth zero
+  // — inflating both totals for nothing. These rows are pulled out into
+  // `skippedInternal` and never become a transaction.
+  //
+  // Returns { proposals, skippedInternal }.
   // -------------------------------------
 
   function buildProposals(parsed, data, accountMap) {
-    var cadenceAccounts = data.accounts.map(function (a) { return a.name; });
     var accountsById = {};
     data.accounts.forEach(function (a) { accountsById[a.id] = a; });
     var nameToId = {};
@@ -281,20 +321,28 @@ var BankImport = (function () {
     var singleAccountId = Object.keys(accountMap).length === 1
       ? accountMap[Object.keys(accountMap)[0]] : null;
 
-    var proposals = parsed.rows.map(function (row, i) {
+    var proposals = [], skippedInternal = [];
+
+    parsed.rows.forEach(function (row, i) {
       var ownAccountId = row.sourceAccountName
         ? (nameToId[row.sourceAccountName.toLowerCase()] || singleAccountId)
         : singleAccountId;
 
-      var targetName = detectTransferTarget(row, cadenceAccounts);
-      var targetId = targetName
-        ? (data.accounts.filter(function (a) { return a.name.toLowerCase() === targetName.toLowerCase(); })[0] || {}).id
-        : null;
-      var isTransfer = !!(targetId && ownAccountId && targetId !== ownAccountId);
+      var targetId = resolveTransferAccountId(row, data, accountMap);
+      var targetName = (targetId && accountsById[targetId]) ? accountsById[targetId].name : null;
 
+      if (targetId && ownAccountId && targetId === ownAccountId) {
+        skippedInternal.push({
+          date: row.date, amount: row.amount,
+          description: cleanDescription(row.details) || row.original || "Transaction"
+        });
+        return;
+      }
+
+      var isTransfer = !!(targetId && ownAccountId);
       var guess = isTransfer ? null : guessCategoryName(row);
 
-      return {
+      proposals.push({
         proposalId: "p" + i,
         rowIndex: row.rowIndex,
         date: row.date,
@@ -308,12 +356,13 @@ var BankImport = (function () {
         transferAccountName: isTransfer ? targetName : "",
         suggestedCategoryName: guess ? guess.name : "",
         suggestedType: isTransfer ? "Transfer" : guess.type,
+        confidence: isTransfer ? "high" : guess.confidence,
         included: true,
         duplicate: false
-      };
+      });
     });
 
-    return dedupeTransfers(proposals);
+    return { proposals: dedupeTransfers(proposals), skippedInternal: skippedInternal };
   }
 
   /**
