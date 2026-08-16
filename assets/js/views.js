@@ -18,7 +18,8 @@ var Views = (function () {
     txnCategory: "all",
     txnAccount: "all",
     txnSearch: "",
-    incomeShow: "all"
+    incomeShow: "all",
+    bankImportSession: null   // { step, fileName, parsed, mapping, proposals } while a bank import is in progress
   };
 
   var D = function () { return Store.get(); };
@@ -2023,6 +2024,13 @@ var Views = (function () {
 
   function dataView(root) {
     var data = D();
+
+    if (ui.bankImportSession) {
+      root.innerHTML = bankImportSessionHTML(data);
+      wireBankImportSession(root, data);
+      return;
+    }
+
     var summary = Store.summarise(data);
     var bytes = 0;
     try { bytes = new Blob([JSON.stringify(data)]).size; } catch (e) {}
@@ -2071,6 +2079,16 @@ var Views = (function () {
 
     html += "</div>";
 
+    html += '<div class="card"><h2>Import a bank statement</h2>' +
+      '<p style="font-size:13.5px;margin-bottom:14px">Turns a CSV export from your bank into transactions. ' +
+      "Cadence guesses the category and finds transfers between your own accounts automatically — you check " +
+      "everything before anything is added.</p>" +
+      '<div class="dropzone" id="bankDropzone" tabindex="0" role="button">' +
+      "<strong>Drop a bank statement (.csv) here</strong><br><span>or click to choose one</span></div>" +
+      '<input type="file" id="bankFileInput" accept=".csv,text/csv" hidden>' +
+      '<p class="card-note">Works with an export listing Date, Description and either Debit/Credit or a single ' +
+      "signed Amount column. If your bank offers a choice of export, a plain transaction CSV works best.</p></div>";
+
     html += '<div class="card"><h2>Danger zone</h2>' +
       '<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">' +
       '<button class="btn danger" data-act="clear-records">Clear pays &amp; transactions</button>' +
@@ -2109,6 +2127,26 @@ var Views = (function () {
     });
     fileInput.addEventListener("change", function () {
       if (this.files && this.files[0]) readFile(this.files[0]);
+      this.value = "";
+    });
+
+    var bankFileInput = root.querySelector("#bankFileInput");
+    var bankDz = root.querySelector("#bankDropzone");
+    bankDz.addEventListener("click", function () { bankFileInput.click(); });
+    bankDz.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bankFileInput.click(); }
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      bankDz.addEventListener(ev, function (e) { e.preventDefault(); bankDz.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      bankDz.addEventListener(ev, function (e) { e.preventDefault(); bankDz.classList.remove("over"); });
+    });
+    bankDz.addEventListener("drop", function (e) {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) readBankFile(e.dataTransfer.files[0]);
+    });
+    bankFileInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) readBankFile(this.files[0]);
       this.value = "";
     });
 
@@ -2156,6 +2194,273 @@ var Views = (function () {
           rerender();
         });
       }
+    });
+  }
+
+  // -------------------------------------
+  // Bank statement import — a two-step wizard hosted inside the
+  // Backup & Data screen (see the branch at the top of dataView).
+  // Parsing and guessing live in bank-import.js; this file only builds
+  // the screen and turns a confirmed choice into Store.upsert calls.
+  // -------------------------------------
+
+  function readBankFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = BankImport.parseFile(String(reader.result || ""));
+      if (!parsed.ok) { UI.toast(parsed.error, "error"); return; }
+
+      var data = D();
+      var names = parsed.accountNames.length ? parsed.accountNames : [""];
+      var mapping = {};
+      names.forEach(function (n) {
+        var match = data.accounts.filter(function (a) {
+          return a.name.toLowerCase() === n.toLowerCase();
+        })[0];
+        mapping[n] = match ? match.id : "";
+      });
+
+      ui.bankImportSession = { step: "map", fileName: file.name, parsed: parsed, mapping: mapping, proposals: null };
+      rerender();
+    };
+    reader.onerror = function () { UI.toast("Could not read that file", "error"); };
+    reader.readAsText(file);
+  }
+
+  function bankImportSessionHTML(data) {
+    var s = ui.bankImportSession;
+    var html = pageHead("Import a bank statement",
+      s.step === "map"
+        ? "Step 1 of 2 — say which Cadence account this statement belongs to."
+        : "Step 2 of 2 — check what will be added, then confirm.",
+      '<button class="btn ghost" data-act="bank-cancel">Cancel import</button>');
+    html += (s.step === "map") ? bankMapStepHTML(data) : bankReviewStepHTML(data);
+    return html;
+  }
+
+  function bankMapStepHTML(data) {
+    var s = ui.bankImportSession;
+    var names = s.parsed.accountNames.length ? s.parsed.accountNames : [""];
+    var accOptions = [{ value: "", label: "Choose an account…" }].concat(
+      data.accounts.map(function (a) { return { value: a.id, label: a.name }; })
+    );
+
+    var rows = names.map(function (n, i) {
+      var label = n ? ('"' + n + '" in the statement') : ("This statement (" + s.fileName + ")");
+      return '<div class="field" style="max-width:420px">' +
+        "<label>" + esc(label) + "</label>" +
+        selectHTML("bankMap_" + i, accOptions, s.mapping[n], ' data-map-key="' + UI.attr(n) + '"') +
+        "</div>";
+    }).join("");
+
+    return '<div class="card"><h2>Match accounts</h2>' +
+      '<p style="font-size:13.5px;margin-bottom:14px">' +
+      (names.length > 1
+        ? "This file covers " + names.length + " different accounts. Say which account in Cadence each one is."
+        : "Which of your Cadence accounts is this statement for?") +
+      "</p>" + rows +
+      '<div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">' +
+      '<button class="btn primary" data-act="bank-continue">Continue</button>' +
+      '<button class="btn ghost" data-act="bank-cancel">Cancel</button></div></div>';
+  }
+
+  // Existing categories of the right type first, plus one "create this"
+  // option when the guess does not already exist — never both a real
+  // and a phantom "Food" in the same list.
+  function categoryOptionsForType(data, type, suggestedName) {
+    var opts = data.categories.filter(function (c) { return c.type === type; })
+      .slice().sort(function (a, b) { return a.order - b.order; })
+      .map(function (c) { return { value: "id:" + c.id, label: c.name }; });
+    var already = suggestedName && data.categories.some(function (c) {
+      return c.type === type && c.name.toLowerCase() === suggestedName.toLowerCase();
+    });
+    if (suggestedName && !already) opts.unshift({ value: "new", label: "+ New category: " + suggestedName });
+    return opts;
+  }
+
+  function bankReviewStepHTML(data) {
+    var s = ui.bankImportSession;
+    var proposals = s.proposals;
+    var includedCount = proposals.filter(function (p) { return p.included; }).length;
+    var dupCount = proposals.filter(function (p) { return p.duplicate; }).length;
+    var mergedCount = s.parsed.rows.length - proposals.length;
+
+    var html = '<div class="grid quad" style="margin-bottom:16px">' +
+      UI.stat("Found in file", String(proposals.length)) +
+      UI.stat("Will be added", String(includedCount), { tone: "pos" }) +
+      UI.stat("Possible duplicates", String(dupCount), dupCount ? { tone: "neg" } : {}) +
+      UI.stat("Transfers merged", String(mergedCount),
+        { hint: "Same movement seen from both accounts in this file" }) +
+      "</div>";
+
+    if (dupCount) {
+      html += '<div class="banner" style="margin-bottom:16px">' + Icons.get("alert") +
+        "<div>" + dupCount + " row" + (dupCount === 1 ? "" : "s") + " match a transaction already in Cadence " +
+        "by date, account and amount, so " + (dupCount === 1 ? "it starts" : "they start") + " unticked. " +
+        "Tick one back on if the match is a coincidence.</div></div>";
+    }
+
+    html += '<div class="card" style="padding:6px"><div class="table-wrap">' +
+      '<table><thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th>' +
+      "<th>Type</th><th>Category / transfer to</th></tr></thead><tbody>";
+    proposals.forEach(function (p) { html += bankProposalRowHTML(p, data); });
+    html += "</tbody></table></div></div>";
+
+    html += '<div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">' +
+      '<button class="btn primary" data-act="bank-confirm">Add ' + includedCount +
+      " transaction" + (includedCount === 1 ? "" : "s") + "</button>" +
+      '<button class="btn ghost" data-act="bank-back">Back</button>' +
+      '<button class="btn ghost" data-act="bank-cancel">Cancel</button></div>';
+    return html;
+  }
+
+  function bankProposalRowHTML(p, data) {
+    var type = p.userType || p.suggestedType;
+    var rightCell;
+
+    if (type === "Transfer") {
+      var acctOptions = [{ value: "", label: "Choose account…" }].concat(
+        data.accounts.filter(function (a) { return a.id !== p.ownAccountId; })
+          .map(function (a) { return { value: a.id, label: a.name }; })
+      );
+      rightCell = selectHTML("bankTarget_" + p.proposalId, acctOptions, p.transferAccountId || "",
+        ' class="bank-target-select" data-prop="' + p.proposalId + '"');
+    } else {
+      rightCell = selectHTML("bankCat_" + p.proposalId,
+        categoryOptionsForType(data, type, p.suggestedCategoryName), p.categorySelection,
+        ' class="bank-cat-select" data-prop="' + p.proposalId + '"');
+    }
+
+    var typeCell = selectHTML("bankType_" + p.proposalId,
+      [{ value: "Expense", label: "Expense" }, { value: "Income", label: "Income" },
+       { value: "Transfer", label: "Transfer" }],
+      type, ' class="bank-type-select" data-prop="' + p.proposalId + '"');
+
+    return "<tr" + (p.duplicate ? ' style="opacity:.6"' : "") + ">" +
+      '<td><input type="checkbox" class="bank-include" data-prop="' + p.proposalId + '"' +
+      (p.included ? " checked" : "") + "></td>" +
+      '<td class="nowrap">' + Calc.dateLabel(p.date) + "</td>" +
+      '<td class="wrap">' + esc(p.description) +
+      (p.duplicate ? ' <span class="pill over">possible duplicate</span>' : "") + "</td>" +
+      '<td class="num">' + money(p.amount) + "</td>" +
+      "<td>" + typeCell + "</td>" +
+      "<td>" + rightCell + "</td></tr>";
+  }
+
+  function findProposal(id) {
+    return ui.bankImportSession.proposals.filter(function (p) { return p.proposalId === id; })[0];
+  }
+
+  function wireBankImportSession(root, data) {
+    var s = ui.bankImportSession;
+
+    actions(root, {
+      "bank-cancel": function () { ui.bankImportSession = null; rerender(); },
+      "bank-back": function () { s.step = "map"; rerender(); },
+      "bank-continue": function () {
+        var missing = [];
+        Object.keys(s.mapping).forEach(function (n) {
+          var el = root.querySelector('[data-map-key="' + n.replace(/"/g, '\\"') + '"]');
+          if (el) s.mapping[n] = el.value;
+          if (!s.mapping[n]) missing.push(n || "this statement");
+        });
+        if (missing.length) {
+          UI.toast("Choose an account for: " + missing.join(", "), "error");
+          return;
+        }
+        var proposals = BankImport.buildProposals(s.parsed, data, s.mapping);
+        BankImport.markDuplicates(proposals, data.transactions);
+        proposals.forEach(function (p) {
+          if (!p.isTransfer) {
+            var existing = data.categories.filter(function (c) {
+              return c.type === p.suggestedType && c.name.toLowerCase() === p.suggestedCategoryName.toLowerCase();
+            })[0];
+            p.categorySelection = existing ? ("id:" + existing.id) : "new";
+          }
+        });
+        s.proposals = proposals;
+        s.step = "review";
+        rerender();
+      },
+      "bank-confirm": function () {
+        var incomplete = s.proposals.filter(function (p) {
+          return p.included && (p.userType || p.suggestedType) === "Transfer" && !p.transferAccountId;
+        });
+        if (incomplete.length) {
+          UI.toast(incomplete.length + " transfer row" + (incomplete.length === 1 ? "" : "s") +
+            " still need an account to transfer to.", "error");
+          return;
+        }
+
+        var createdCats = {};   // "name|type" -> id, so the same new category is made once
+        var added = 0;
+
+        s.proposals.forEach(function (p) {
+          if (!p.included) return;
+          var type = p.userType || p.suggestedType;
+          var accountId, fromAccountId = "", categoryId;
+
+          if (type === "Transfer") {
+            var cat = data.categories.filter(function (c) { return c.type === "Transfer"; })[0];
+            categoryId = cat ? cat.id : "";
+            if (p.direction === "debit") { fromAccountId = p.ownAccountId; accountId = p.transferAccountId; }
+            else { fromAccountId = p.transferAccountId; accountId = p.ownAccountId; }
+          } else {
+            accountId = p.ownAccountId;
+            if (p.categorySelection === "new") {
+              var key = p.suggestedCategoryName.toLowerCase() + "|" + type;
+              if (!createdCats[key]) {
+                var made = Store.upsert("categories", { name: p.suggestedCategoryName, type: type, defaultAccountId: "" });
+                createdCats[key] = made.id;
+                data = D();   // pick up the category just created for the rows after this one
+              }
+              categoryId = createdCats[key];
+            } else {
+              categoryId = p.categorySelection.replace(/^id:/, "");
+            }
+          }
+
+          if (!accountId || !categoryId) return;   // can't happen via the UI, but never write a broken row
+
+          Store.upsert("transactions", {
+            date: p.date, description: p.description, categoryId: categoryId,
+            amount: p.amount, accountId: accountId, fromAccountId: fromAccountId,
+            source: "bank-import", incomeId: ""
+          });
+          added += 1;
+        });
+
+        var leftOut = s.proposals.length - added;
+        ui.bankImportSession = null;
+        UI.toast(added + " transaction" + (added === 1 ? "" : "s") + " added" +
+          (leftOut ? " · " + leftOut + " left out" : ""));
+        rerender();
+      }
+    });
+
+    on(root, ".bank-include", "change", function () {
+      var p = findProposal(this.getAttribute("data-prop"));
+      if (p) { p.included = this.checked; rerender(); }
+    });
+    on(root, ".bank-type-select", "change", function () {
+      var p = findProposal(this.getAttribute("data-prop"));
+      if (!p) return;
+      p.userType = this.value;
+      if (this.value === "Transfer") {
+        p.transferAccountId = p.isTransfer ? p.transferAccountId : "";
+      } else {
+        var opts = categoryOptionsForType(data, this.value, p.suggestedCategoryName);
+        p.categorySelection = opts.length ? opts[0].value : "new";
+      }
+      rerender();
+    });
+    on(root, ".bank-cat-select", "change", function () {
+      var p = findProposal(this.getAttribute("data-prop"));
+      if (p) p.categorySelection = this.value;
+    });
+    on(root, ".bank-target-select", "change", function () {
+      var p = findProposal(this.getAttribute("data-prop"));
+      if (p) p.transferAccountId = this.value;
     });
   }
 
