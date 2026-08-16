@@ -342,6 +342,13 @@ var BankImport = (function () {
       var isTransfer = !!(targetId && ownAccountId);
       var guess = isTransfer ? null : guessCategoryName(row);
 
+      // A salary credit belongs on the Income Tracker, not in the
+      // transaction list — that is where hours, tax and super get
+      // recorded, and Process is what actually moves the money. Writing
+      // it as a plain transaction here would skip all of that, and later
+      // processing the same pay by hand would then double it up.
+      var isPayCandidate = !isTransfer && guess.name === "Pay" && guess.type === "Income";
+
       proposals.push({
         proposalId: "p" + i,
         rowIndex: row.rowIndex,
@@ -357,6 +364,8 @@ var BankImport = (function () {
         suggestedCategoryName: guess ? guess.name : "",
         suggestedType: isTransfer ? "Transfer" : guess.type,
         confidence: isTransfer ? "high" : guess.confidence,
+        isPayCandidate: isPayCandidate,
+        sendToIncomeTracker: isPayCandidate,
         included: true,
         duplicate: false
       });
@@ -398,13 +407,20 @@ var BankImport = (function () {
    * the review screen unticks it by default but the user can still
    * include it if the match is a coincidence.
    */
-  function markDuplicates(proposals, existingTransactions) {
+  function markDuplicates(proposals, existingTransactions, existingIncome) {
     proposals.forEach(function (p) {
-      var acc = p.isTransfer ? p.ownAccountId : p.ownAccountId;
-      p.duplicate = existingTransactions.some(function (t) {
-        return t.date === p.date && t.accountId === acc &&
-               Math.abs(t.amount - p.amount) < 0.005;
-      });
+      // A pay candidate isn't written as a transaction, so there is
+      // nothing there to match against — check it against existing
+      // Income Tracker pays by date instead. Amount can't be compared
+      // directly: a pay's recorded value is hours/tax, not a flat total.
+      if (p.isPayCandidate && p.sendToIncomeTracker) {
+        p.duplicate = (existingIncome || []).some(function (r) { return r.payDate === p.date; });
+      } else {
+        p.duplicate = existingTransactions.some(function (t) {
+          return t.date === p.date && t.accountId === p.ownAccountId &&
+                 Math.abs(t.amount - p.amount) < 0.005;
+        });
+      }
       if (p.duplicate) p.included = false;
     });
     return proposals;

@@ -29,6 +29,18 @@ var Views = (function () {
   var rerender = function () {};
   function setRerender(fn) { rerender = fn; }
 
+  // render() deliberately scrolls to top on every call — correct when
+  // switching pages, wrong when the "page" hasn't changed and the user
+  // just ticked a box partway down a long list. Used by anything that
+  // rerenders in place rather than navigating.
+  function rerenderKeepingScroll() {
+    var y = window.scrollY;
+    rerender();
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { window.scrollTo(0, y); });
+    });
+  }
+
   // -------------------------------------
   // Shared bits
   // -------------------------------------
@@ -2289,8 +2301,12 @@ var Views = (function () {
     // Everything else was matched by a merchant keyword, the bank's own
     // category, or an unambiguous transfer, and is included by default —
     // reviewing 500 confident rows by hand is not reviewing, it is retyping.
-    var needsReview = proposals.filter(function (p) { return p.duplicate || p.confidence === "low"; });
-    var autoMatched = proposals.filter(function (p) { return !p.duplicate && p.confidence === "high"; });
+    var needsReview = proposals.filter(function (p) {
+      return p.duplicate || p.confidence === "low" || p.isPayCandidate;
+    });
+    var autoMatched = proposals.filter(function (p) {
+      return !p.duplicate && p.confidence === "high" && !p.isPayCandidate;
+    });
 
     var html = '<div class="grid quad" style="margin-bottom:16px">' +
       UI.stat("Found in file", String(proposals.length)) +
@@ -2329,9 +2345,18 @@ var Views = (function () {
         bankProposalTableHTML(autoMatched, data) + "</div></div></details>";
     }
 
+    var payCount = proposals.filter(function (p) {
+      return p.included && p.isPayCandidate && p.sendToIncomeTracker;
+    }).length;
+    var txnCount = includedCount - payCount;
+    var label = "Add " +
+      (txnCount ? txnCount + " transaction" + (txnCount === 1 ? "" : "s") : "") +
+      (txnCount && payCount ? " and " : "") +
+      (payCount ? payCount + " pay" + (payCount === 1 ? "" : "s") : "") +
+      (includedCount ? "" : "0 transactions");
+
     html += '<div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">' +
-      '<button class="btn primary" data-act="bank-confirm">Add ' + includedCount +
-      " transaction" + (includedCount === 1 ? "" : "s") + "</button>" +
+      '<button class="btn primary" data-act="bank-confirm">' + label + "</button>" +
       '<button class="btn ghost" data-act="bank-back">Back</button>' +
       '<button class="btn ghost" data-act="bank-cancel">Cancel</button></div>';
     return html;
@@ -2355,10 +2380,19 @@ var Views = (function () {
       );
       rightCell = selectHTML("bankTarget_" + p.proposalId, acctOptions, p.transferAccountId || "",
         ' class="bank-target-select" data-prop="' + p.proposalId + '"');
+    } else if (type === "Income" && p.isPayCandidate && p.sendToIncomeTracker) {
+      rightCell = '<label class="check" style="font-weight:400">' +
+        '<input type="checkbox" class="bank-pay-toggle" data-prop="' + p.proposalId + '" checked> ' +
+        "<span>Add to Income Tracker instead — fill in hours &amp; tax there</span></label>";
     } else {
       rightCell = selectHTML("bankCat_" + p.proposalId,
         categoryOptionsForType(data, type, p.suggestedCategoryName), p.categorySelection,
-        ' class="bank-cat-select" data-prop="' + p.proposalId + '"');
+        ' class="bank-cat-select" data-prop="' + p.proposalId + '"') +
+        (p.isPayCandidate
+          ? '<label class="check" style="font-weight:400;margin-top:6px">' +
+            '<input type="checkbox" class="bank-pay-toggle" data-prop="' + p.proposalId + '"> ' +
+            "<span>Add to Income Tracker instead</span></label>"
+          : "");
     }
 
     var typeCell = selectHTML("bankType_" + p.proposalId,
@@ -2401,7 +2435,7 @@ var Views = (function () {
         var built = BankImport.buildProposals(s.parsed, data, s.mapping);
         var proposals = built.proposals;
         s.skippedInternal = built.skippedInternal;
-        BankImport.markDuplicates(proposals, data.transactions);
+        BankImport.markDuplicates(proposals, data.transactions, data.income);
         proposals.forEach(function (p) {
           if (!p.isTransfer) {
             var existing = data.categories.filter(function (c) {
@@ -2425,11 +2459,26 @@ var Views = (function () {
         }
 
         var createdCats = {};   // "name|type" -> id, so the same new category is made once
-        var added = 0;
+        var added = 0, paysAdded = 0;
 
         s.proposals.forEach(function (p) {
           if (!p.included) return;
           var type = p.userType || p.suggestedType;
+
+          // A pay goes to the Income Tracker as a blank pay ready for
+          // hours and tax, not into the transaction list — Process is
+          // what turns it into real money movements, same as any other
+          // pay. Writing a transaction here as well would double it up
+          // the moment it gets processed.
+          if (type === "Income" && p.isPayCandidate && p.sendToIncomeTracker) {
+            Store.upsert("income", {
+              payDate: p.date, hours: 0, overtimeHours: 0, rateOverride: null,
+              tax: 0, note: p.description, processed: false
+            });
+            paysAdded += 1;
+            return;
+          }
+
           var accountId, fromAccountId = "", categoryId;
 
           if (type === "Transfer") {
@@ -2462,9 +2511,12 @@ var Views = (function () {
           added += 1;
         });
 
-        var leftOut = s.proposals.length - added;
+        var leftOut = s.proposals.length - added - paysAdded;
         ui.bankImportSession = null;
-        UI.toast(added + " transaction" + (added === 1 ? "" : "s") + " added" +
+        var parts = [];
+        if (added) parts.push(added + " transaction" + (added === 1 ? "" : "s"));
+        if (paysAdded) parts.push(paysAdded + " pay" + (paysAdded === 1 ? "" : "s") + " added to Income Tracker");
+        UI.toast((parts.length ? parts.join(" · ") : "Nothing added") +
           (leftOut ? " · " + leftOut + " left out" : ""));
         rerender();
       }
@@ -2472,7 +2524,11 @@ var Views = (function () {
 
     on(root, ".bank-include", "change", function () {
       var p = findProposal(this.getAttribute("data-prop"));
-      if (p) { p.included = this.checked; rerender(); }
+      if (p) { p.included = this.checked; rerenderKeepingScroll(); }
+    });
+    on(root, ".bank-pay-toggle", "change", function () {
+      var p = findProposal(this.getAttribute("data-prop"));
+      if (p) { p.sendToIncomeTracker = this.checked; rerenderKeepingScroll(); }
     });
     on(root, ".bank-type-select", "change", function () {
       var p = findProposal(this.getAttribute("data-prop"));
@@ -2484,7 +2540,7 @@ var Views = (function () {
         var opts = categoryOptionsForType(data, this.value, p.suggestedCategoryName);
         p.categorySelection = opts.length ? opts[0].value : "new";
       }
-      rerender();
+      rerenderKeepingScroll();
     });
     on(root, ".bank-cat-select", "change", function () {
       var p = findProposal(this.getAttribute("data-prop"));
