@@ -29,7 +29,13 @@ work-hours-import.json
 ._*
 .Spotlight-V100
 .Trashes
-Icon?
+# Deliberately not ignoring macOS's rare custom-folder-icon marker file
+# here. The usual "Icon?" pattern matches it, but on a case-insensitive
+# filesystem (macOS's default) that glob also matches any real "icons"
+# directory (Icon + one wildcard char) — which is exactly what silently
+# swallowed assets/icons/ out of this repo. That artifact is obscure
+# enough, and this project icon-heavy enough, that leaving it uncaught
+# is the safer trade.
 
 # ---------------------------------------------------------
 # Windows / Linux
