@@ -48,7 +48,9 @@
       if (window.console) console.error(err);
     }
 
-    Array.prototype.forEach.call(sidenav.querySelectorAll("a[data-route]"), function (a) {
+    // Covers the sidenav AND the bottom tab bar in one pass — both share
+    // the same data-route convention, so neither needs its own logic.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
       var on = a.getAttribute("data-route") === route;
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -66,16 +68,24 @@
   // Mobile nav
   // -------------------------------------
 
+  // Both toggles (header hamburger, bottom-bar "More") drive one
+  // drawer, so both need their aria-expanded kept in sync with it.
+  function setNavButtonsExpanded(expanded) {
+    Array.prototype.forEach.call(document.querySelectorAll("#navToggle, #navToggleBottom"), function (btn) {
+      btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    });
+  }
+
   function openNav() {
     sidenav.classList.add("open");
     backdrop.hidden = false;
-    document.getElementById("navToggle").setAttribute("aria-expanded", "true");
+    setNavButtonsExpanded(true);
   }
 
   function closeNav() {
     sidenav.classList.remove("open");
     backdrop.hidden = true;
-    document.getElementById("navToggle").setAttribute("aria-expanded", "false");
+    setNavButtonsExpanded(false);
   }
 
   // -------------------------------------
@@ -197,6 +207,13 @@
     document.getElementById("navToggle").addEventListener("click", function () {
       if (sidenav.classList.contains("open")) closeNav(); else openNav();
     });
+    // Bottom tab bar's "More" — the exact same drawer, not a second one.
+    var navToggleBottom = document.getElementById("navToggleBottom");
+    if (navToggleBottom) {
+      navToggleBottom.addEventListener("click", function () {
+        if (sidenav.classList.contains("open")) closeNav(); else openNav();
+      });
+    }
     backdrop.addEventListener("click", closeNav);
 
     window.addEventListener("hashchange", render);
@@ -250,6 +267,19 @@
         Migrate.handle(res);
       });
     });
+
+    registerServiceWorker();
+  }
+
+  // Installable + offline-capable shell. Deliberately fire-and-forget:
+  // nothing else in the app waits on this, and a browser with no
+  // support (or one that fails to register for any reason) just runs
+  // exactly as it always has — this is progressive enhancement, never
+  // a dependency. Relative path so scope resolves correctly whether
+  // this is served from a domain root or a GitHub Pages subpath.
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
   }
 
   if (document.readyState === "loading") {

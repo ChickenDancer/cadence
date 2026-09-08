@@ -162,10 +162,16 @@ var UI = (function () {
     } else {
       var extra = "";
       if (f.type === "number") {
-        extra = ' step="' + attr(f.step || "0.01") + '"' +
+        var step = f.step || "0.01";
+        // A field whose own step is a whole number (hours are not —
+        // Cadence's own hours/rate/tax fields all take fractions) gets
+        // the plain numeric keypad; anything fractional gets the one
+        // with a decimal key.
+        var mode = /\./.test(String(step)) ? "decimal" : "numeric";
+        extra = ' step="' + attr(step) + '"' +
           (f.min != null ? ' min="' + attr(f.min) + '"' : "") +
           (f.max != null ? ' max="' + attr(f.max) + '"' : "") +
-          ' inputmode="decimal"';
+          ' inputmode="' + mode + '"';
       }
       body = '<input type="' + attr(f.type || "text") + '" id="' + id + '" name="' + attr(f.name) +
         '" value="' + attr(f.value == null ? "" : f.value) + '"' + extra + ph + req + dis + ">";

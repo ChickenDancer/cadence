@@ -441,6 +441,13 @@ var Themes = (function () {
     root.setAttribute("data-theme-id", theme.id);
     root.style.colorScheme = theme.mode;
 
+    // Keeps the phone status bar / task-switcher chrome matching the
+    // topbar, which itself is painted from --surface. The only new
+    // responsibility this file takes on for the PWA shell — every
+    // other colour still comes from the token set above.
+    var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) themeColorMeta.setAttribute("content", theme.surface);
+
     return theme;
   }
 

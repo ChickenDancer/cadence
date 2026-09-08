@@ -310,7 +310,9 @@ table.sticky-actions tbody tr:hover td:last-child { background: var(--surface-2)
 .field .help { font-size: 12px; color: var(--text-dim); }
 
 input, select, textarea {
-  font: inherit; font-size: 14px;
+  /* 16px, not the app's usual 14px: anything smaller makes iOS Safari
+     zoom the page on focus, which is jarring and hard to undo. */
+  font: inherit; font-size: 16px;
   color: var(--text); background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -983,3 +985,118 @@ input:disabled, select:disabled { background: var(--surface-2); color: var(--tex
 .save-flag.warn { color: var(--warn); }
 .session-dot.warn  { background: var(--warn); }
 .session-dot.muted { background: var(--border-strong); }
+
+/* =========================================================
+   Phase 3 — mobile layout (PWA follow-up)
+
+   Everything below is scoped to genuinely narrow, touch-first
+   viewports. Desktop layout above these breakpoints is untouched —
+   nothing here overrides a rule outside its own @media block.
+   ========================================================= */
+
+/* ---------- safe-area insets ----------
+   Only meaningful once viewport-fit=cover is set (see index.html) and
+   the app is running standalone/installed; a harmless no-op env()
+   fallback of 0 otherwise, so this is safe to ship unconditionally. */
+.topbar {
+  padding-top: env(safe-area-inset-top);
+  height: calc(var(--head-h) + env(safe-area-inset-top));
+}
+.sidenav { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- touch targets: 44x44 minimum on touch-first widths ---------- */
+@media (max-width: 600px) {
+  .icon-btn { width: 44px; height: 44px; }
+  .btn.sm { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; }
+  .btn.sm.icon-only { width: 44px; padding: 0; justify-content: center; }
+  .actions-cell { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+}
+
+/* ---------- wide tables -> stacked cards (Transactions, Income only) ----------
+   .table-wrap's horizontal scroll stays exactly as it is for every
+   other table (Accounts, allocations, etc.) — only tables carrying
+   this class switch to cards, and only below 600px. */
+@media (max-width: 600px) {
+  table.stack-mobile thead { display: none; }
+  table.stack-mobile, table.stack-mobile tbody,
+  table.stack-mobile tr, table.stack-mobile td { display: block; width: 100%; }
+  table.stack-mobile tr {
+    margin-bottom: 10px; padding: 4px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table.stack-mobile tr:hover { background: var(--surface); }  /* undo desktop row-hover tint */
+  table.stack-mobile td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    white-space: normal; text-align: right;
+  }
+  table.stack-mobile td:last-child { border-bottom: 0; }
+  table.stack-mobile td::before {
+    content: attr(data-label);
+    font-weight: 650; font-size: 12px; color: var(--text-dim);
+    text-align: left; margin-right: auto;
+  }
+  table.stack-mobile td.actions-cell { justify-content: flex-end; padding-top: 12px; }
+  table.stack-mobile td.actions-cell::before { content: none; }
+  /* The sticky-actions shadow means "more scrolls under here" on the
+     desktop table — meaningless once rows are stacked cards instead. */
+  table.stack-mobile td:last-child { position: static; box-shadow: none; }
+}
+
+/* ---------- full-screen modals below 600px ---------- */
+@media (max-width: 600px) {
+  .modal-host { padding: 0; align-items: stretch; }
+  .modal-card, .modal-card.wide {
+    width: 100%; height: 100%; max-height: none;
+    border-radius: 0; border: 0;
+    display: flex; flex-direction: column;
+  }
+  .modal-head {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    flex: 0 0 auto;
+  }
+  .modal-body { flex: 1 1 auto; overflow-y: auto; }
+  .modal-foot {
+    flex: 0 0 auto;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  /* The close [x] sits top-right at 44px — already thumb-reachable one-
+     handed on a phone without moving Cancel/Save out of the footer. */
+  .modal-head .icon-btn { width: 44px; height: 44px; }
+}
+
+/* ---------- bottom tab bar ----------
+   Hidden entirely above 600px — the existing sidenav (>860px) and its
+   hamburger-drawer collapse (<=860px) are both left exactly as they
+   were; this only fills the narrow-phone gap below that. */
+.bottom-nav { display: none; }
+
+@media (max-width: 600px) {
+  .bottom-nav {
+    display: flex;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav a, .bottom-nav button {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 2px; min-height: 44px;
+    border: 0; background: none; color: var(--text-dim);
+    text-decoration: none;
+    font-size: 11px; line-height: 1.15;
+    border-radius: var(--radius-sm);
+  }
+  .bottom-nav .ico { width: 20px; height: 20px; }
+  .bottom-nav .ico .icon { width: 20px; height: 20px; }
+  .bottom-nav a.active { color: var(--accent); }
+  .bottom-nav a span:last-child, .bottom-nav button span:last-child {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+  }
+  /* Room for the fixed bar so the last card/row is never hidden behind it. */
+  .content {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

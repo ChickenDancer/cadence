@@ -62,11 +62,15 @@ var Brand = (function () {
       .replace(/'/g, "%27").replace(/"/g, "%22");
   }
 
-  // Points <link rel="icon"> and the Apple touch icon at the generated
-  // mark, so the icon can never drift from the one in the header.
+  // Points <link rel="icon"> at the generated mark, so the browser-tab
+  // favicon can never drift from the one drawn in the header.
+  //
+  // The Apple touch icon is deliberately left alone here: iOS does not
+  // support SVG for that tag at all, so a home-screen install would
+  // silently show no icon if this pointed it at the same data URI. It
+  // stays wired to the real PNG declared in index.html
+  // (assets/icons/apple-touch-icon.png), generated from this exact mark.
   function installIcons() {
-    var href = dataURI(appIconSVG());
-
     var link = document.querySelector('link[rel="icon"]');
     if (!link) {
       link = document.createElement("link");
@@ -74,15 +78,7 @@ var Brand = (function () {
       document.head.appendChild(link);
     }
     link.type = "image/svg+xml";
-    link.href = href;
-
-    var apple = document.querySelector('link[rel="apple-touch-icon"]');
-    if (!apple) {
-      apple = document.createElement("link");
-      apple.rel = "apple-touch-icon";
-      document.head.appendChild(apple);
-    }
-    apple.href = href;
+    link.href = dataURI(appIconSVG());
   }
 
   // Applies the name everywhere the static shell mentions it.

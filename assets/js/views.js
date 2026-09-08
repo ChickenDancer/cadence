@@ -33,12 +33,17 @@ var Views = (function () {
   // switching pages, wrong when the "page" hasn't changed and the user
   // just ticked a box partway down a long list. Used by anything that
   // rerenders in place rather than navigating.
+  //
+  // Restoring on a timeout rather than requestAnimationFrame: render()
+  // resets scroll both synchronously and again on its own next frame,
+  // and a browser is free to defer rAF indefinitely for a tab that is
+  // not the visible, focused one (spec-compliant background throttling,
+  // not just a quirk of any one browser) — a timeout still fires there.
   function rerenderKeepingScroll() {
     var y = window.scrollY;
     rerender();
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () { window.scrollTo(0, y); });
-    });
+    setTimeout(function () { window.scrollTo(0, y); }, 0);
+    setTimeout(function () { window.scrollTo(0, y); }, 60);
   }
 
   // -------------------------------------
@@ -385,7 +390,7 @@ var Views = (function () {
         '<button class="btn primary" data-act="add-pay">Add your first pay</button>');
     } else {
       html += '<div class="card" style="padding:6px"><div class="table-wrap">' +
-        '<table class="sticky-actions"><thead><tr>' +
+        '<table class="sticky-actions stack-mobile"><thead><tr>' +
         "<th>Pay date</th><th>Period</th><th class=\"num\">Rate</th><th class=\"num\">Hours</th>" +
         "<th class=\"num\">OT</th><th class=\"num\">Gross</th><th class=\"num\">Tax</th>" +
         "<th class=\"num\">Net</th><th class=\"num\">Super</th><th>Split</th><th>Status</th><th></th>" +
@@ -400,18 +405,18 @@ var Views = (function () {
         }).join("\n");
 
         html += "<tr>" +
-          '<td class="nowrap">' + Calc.dateLabel(p.payDate) + "</td>" +
-          '<td class="nowrap muted">' + Calc.shortDate(p.periodStart) + " – " +
+          '<td class="nowrap" data-label="Pay date">' + Calc.dateLabel(p.payDate) + "</td>" +
+          '<td class="nowrap muted" data-label="Period">' + Calc.shortDate(p.periodStart) + " – " +
             Calc.shortDate(p.periodEnd) + "</td>" +
-          '<td class="num">' + money(p.rate) + (p.rateIsOverride ? " *" : "") + "</td>" +
-          '<td class="num">' + p.hours.toFixed(2) + "</td>" +
-          '<td class="num">' + (p.overtimeHours ? p.overtimeHours.toFixed(2) : "—") + "</td>" +
-          '<td class="num">' + money(p.gross) + "</td>" +
-          '<td class="num">' + money(p.tax) + "</td>" +
-          '<td class="num"><strong>' + money(p.net) + "</strong></td>" +
-          '<td class="num muted">' + money(p.superAmt) + "</td>" +
-          "<td>" + stackBar(segments, tip) + "</td>" +
-          "<td>" + (p.processed
+          '<td class="num" data-label="Rate">' + money(p.rate) + (p.rateIsOverride ? " *" : "") + "</td>" +
+          '<td class="num" data-label="Hours">' + p.hours.toFixed(2) + "</td>" +
+          '<td class="num" data-label="OT">' + (p.overtimeHours ? p.overtimeHours.toFixed(2) : "—") + "</td>" +
+          '<td class="num" data-label="Gross">' + money(p.gross) + "</td>" +
+          '<td class="num" data-label="Tax">' + money(p.tax) + "</td>" +
+          '<td class="num" data-label="Net"><strong>' + money(p.net) + "</strong></td>" +
+          '<td class="num muted" data-label="Super">' + money(p.superAmt) + "</td>" +
+          '<td data-label="Split">' + stackBar(segments, tip) + "</td>" +
+          '<td data-label="Status">' + (p.processed
             ? '<span class="pill done">Processed</span>'
             : '<span class="pill ready">Ready</span>') +
             (!p.balanced ? ' <span class="pill over" title="Your allocations do not add up to 100%">Check</span>' : "") +
@@ -717,7 +722,7 @@ var Views = (function () {
         '<button class="btn" data-act="clear-filters">Clear filters</button>');
     } else {
       html += '<div class="card" style="padding:6px"><div class="table-wrap">' +
-        '<table class="sticky-actions"><thead><tr>' +
+        '<table class="sticky-actions stack-mobile"><thead><tr>' +
         "<th>Date</th><th>Description</th><th>Category</th><th>Type</th>" +
         '<th class="num">Amount</th><th>Account</th><th>Month</th><th></th></tr></thead><tbody>';
 
@@ -727,14 +732,14 @@ var Views = (function () {
           ? Calc.accountName(data, t.fromAccountId) + " → " + Calc.accountName(data, t.accountId)
           : Calc.accountName(data, t.accountId);
         html += "<tr>" +
-          '<td class="nowrap">' + Calc.dateLabel(t.date) + "</td>" +
-          '<td class="wrap">' + esc(t.description || "—") +
+          '<td class="nowrap" data-label="Date">' + Calc.dateLabel(t.date) + "</td>" +
+          '<td class="wrap" data-label="Description">' + esc(t.description || "—") +
             (t.source === "pay" ? ' <span class="pill muted">auto</span>' : "") + "</td>" +
-          "<td>" + esc(Calc.categoryName(data, t.categoryId) || "—") + "</td>" +
-          "<td>" + UI.typePill(type) + "</td>" +
-          '<td class="num"><strong>' + money(t.amount) + "</strong></td>" +
-          '<td class="nowrap">' + esc(where || "—") + "</td>" +
-          '<td class="nowrap muted">' + esc(Calc.monthName(t.date)) + "</td>" +
+          '<td data-label="Category">' + esc(Calc.categoryName(data, t.categoryId) || "—") + "</td>" +
+          '<td data-label="Type">' + UI.typePill(type) + "</td>" +
+          '<td class="num" data-label="Amount"><strong>' + money(t.amount) + "</strong></td>" +
+          '<td class="nowrap" data-label="Account">' + esc(where || "—") + "</td>" +
+          '<td class="nowrap muted" data-label="Month">' + esc(Calc.monthName(t.date)) + "</td>" +
           '<td class="actions-cell">' +
             '<button class="btn sm" data-act="edit-txn" data-id="' + t.id + '">Edit</button> ' +
             '<button class="btn sm danger icon-only" data-act="del-txn" data-id="' + t.id + '" aria-label="Delete transaction">' +
@@ -1193,7 +1198,7 @@ var Views = (function () {
       var id = this.getAttribute("data-id");
       var t = Store.find("tasks", id);
       Store.upsert("tasks", { id: id, status: t.status === "Done" ? "Not started" : "Done" });
-      rerender();
+      rerenderKeepingScroll();
     });
 
     on(root, "[data-cal-shift]", "click", function () {
@@ -1864,9 +1869,14 @@ var Views = (function () {
   }
 
   function numField(name, label, value, step) {
+    var s = step || "0.01";
+    // periodLength and daysAfterPeriodEnds are whole days (step "1") and
+    // get the plain numeric keypad; overtime15/superRate are fractional
+    // and keep the decimal one.
+    var mode = /\./.test(s) ? "decimal" : "numeric";
     return '<div class="field"><label for="set_' + name + '">' + esc(label) + "</label>" +
-      '<input type="number" step="' + (step || "0.01") + '" id="set_' + name + '" data-setting="' +
-      name + '" value="' + UI.attr(value) + '" inputmode="decimal"></div>';
+      '<input type="number" step="' + s + '" id="set_' + name + '" data-setting="' +
+      name + '" value="' + UI.attr(value) + '" inputmode="' + mode + '"></div>';
   }
 
   function selField(name, label, options, value) {
@@ -1908,7 +1918,7 @@ var Views = (function () {
       Store.commit("settings");
       UI.toast("Setup saved");
       if (name === "currency" || name === "locale" ||
-          name === "financialYearStartMonth" || name.indexOf("pay.") === 0) rerender();
+          name === "financialYearStartMonth" || name.indexOf("pay.") === 0) rerenderKeepingScroll();
     });
   }
 
@@ -2119,7 +2129,22 @@ var Views = (function () {
       '<p class="card-note">So: export a backup whenever you have entered something you would hate ' +
       "to retype.</p></div>";
 
+    html += '<div class="card"><h2>App updates</h2>' +
+      '<p style="font-size:13.5px">Cadence can install to your home screen and keep working offline. ' +
+      "If it ever looks stuck after an update, this clears the installed offline copy and reloads — " +
+      "your data lives separately and is never touched by it.</p>" +
+      '<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px">' +
+      '<button class="btn" data-act="pwa-reset">Clear offline copy &amp; reload</button>' +
+      '<span class="muted" style="font-size:12.5px" id="swVersion">Checking installed version…</span>' +
+      "</div></div>";
+
     root.innerHTML = html;
+
+    serviceWorkerVersion().then(function (v) {
+      var el = root.querySelector("#swVersion");
+      if (!el) return;
+      el.textContent = v ? ("Installed build: " + v) : "Not installed as an offline app yet";
+    });
 
     var fileInput = root.querySelector("#fileInput");
     var dz = root.querySelector("#dropzone");
@@ -2204,6 +2229,28 @@ var Views = (function () {
           Store.resetAll();
           UI.toast("Everything erased");
           rerender();
+        });
+      },
+      "pwa-reset": function () {
+        UI.confirm({
+          title: "Clear the offline copy?",
+          message: "Removes the installed app shell and offline cache, then reloads. Your data lives " +
+            "separately from this and is never touched — this is purely for when the app itself seems stuck."
+        }).then(function (ok) {
+          if (!ok) return;
+          var unregisterAll = ("serviceWorker" in navigator)
+            ? navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              })
+            : Promise.resolve();
+          var clearCaches = ("caches" in window)
+            ? caches.keys().then(function (names) {
+                return Promise.all(names.map(function (n) { return caches.delete(n); }));
+              })
+            : Promise.resolve();
+          Promise.all([unregisterAll, clearCaches]).then(function () {
+            window.location.reload();
+          });
         });
       }
     });
@@ -2795,6 +2842,28 @@ var Views = (function () {
       clearTimeout(t);
       t = setTimeout(function () { fn.apply(self, args); }, wait);
     };
+  }
+
+  // Asks the controlling service worker for its own CACHE_VERSION
+  // rather than duplicating that string here — sw.js stays the one
+  // place it is written down. Resolves null with no service worker,
+  // no controller yet, or no reply within a second and a half (a
+  // stuck or absent worker must never hang this indefinitely).
+  function serviceWorkerVersion() {
+    return new Promise(function (resolve) {
+      if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
+        resolve(null);
+        return;
+      }
+      var settled = false;
+      var channel = new MessageChannel();
+      channel.port1.onmessage = function (e) {
+        settled = true;
+        resolve(e.data || null);
+      };
+      navigator.serviceWorker.controller.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+      setTimeout(function () { if (!settled) resolve(null); }, 1500);
+    });
   }
 
   return {
